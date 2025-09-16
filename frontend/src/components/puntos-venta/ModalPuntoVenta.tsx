@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { usePuntosVenta } from '../../context/PuntosVentaContext';
+import { Button } from '../ui/button';
+import { LoadingSpinner } from '../shared';
 
 export default function ModalPuntoVenta() {
   const { state, cerrarModal, siguientePaso, pasoAnterior, actualizarUbicacion, actualizarDatosBasicos, guardarPuntoVenta } = usePuntosVenta();
@@ -119,7 +121,7 @@ export default function ModalPuntoVenta() {
                     key={metodo.id}
                     onClick={() => handleSeleccionarMetodo(metodo.id)}
                     className={`
-                      p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:shadow-md
+                      p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md
                       ${colorClasses[metodo.color]}
                       ${isSelected ? 'scale-105 shadow-lg' : ''}
                     `}
@@ -312,7 +314,7 @@ export default function ModalPuntoVenta() {
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <div>
@@ -323,14 +325,15 @@ export default function ModalPuntoVenta() {
                 Paso {pasoActual} de 3 - {pasos[pasoActual - 1].descripcion}
               </p>
             </div>
-            <button
+            <Button
               onClick={cerrarModal}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              variant="ghost"
+              size="icon"
             >
               <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           </div>
 
           {/* Progress Steps */}
@@ -380,42 +383,33 @@ export default function ModalPuntoVenta() {
 
           {/* Footer */}
           <div className="flex items-center justify-between px-6 py-4 bg-gray-50 border-t border-gray-200">
-            <button
+            <Button
               onClick={pasoAnterior}
               disabled={pasoActual === 1}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-200 ${
-                pasoActual === 1
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:shadow-md'
-              }`}
+              variant="outline"
+              size="default"
             >
               ← Anterior
-            </button>
+            </Button>
 
             <div className="text-sm text-gray-500">
               Paso {pasoActual} de {pasos.length}
             </div>
 
-            <button
+            <Button
               onClick={handleSiguientePaso}
               disabled={!puedeAvanzar() || cargando}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all duration-200 ${
-                !puedeAvanzar() || cargando
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-green-600 text-white hover:bg-green-700 hover:shadow-md'
-              }`}
+              variant="primary"
+              size="default"
             >
               {cargando ? (
-                <span className="flex items-center">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Guardando...
-                </span>
+                <LoadingSpinner size="sm" color="white" text="Guardando..." />
               ) : pasoActual === 3 ? (
                 'Guardar punto de venta'
               ) : (
                 'Siguiente →'
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

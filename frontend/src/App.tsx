@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { PuntosVentaProvider, usePuntosVenta } from './context/PuntosVentaContext';
 import type { PuntoVentaData } from './context/PuntosVentaContext';
 import ModalPuntoVenta from './components/puntos-venta/ModalPuntoVenta';
-import { MetricCard, EmptyState } from './components/shared';
+import { MetricCard, EmptyState, LoadingSpinner } from './components/shared';
+import { Button } from './components/ui/button';
 
 type View = 'demo' | 'dashboard' | 'puntos-venta';
 
@@ -10,11 +11,11 @@ type View = 'demo' | 'dashboard' | 'puntos-venta';
 const DemoPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }) => (
   <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
     <div className="w-full max-w-md">
-      <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-200">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 border border-gray-200">
         <div className="text-center">
           {/* Logo */}
           <div className="mb-8">
-            <div className="w-24 h-24 mx-auto rounded-3xl bg-green-600 flex items-center justify-center text-4xl shadow-lg">
+            <div className="w-24 h-24 mx-auto rounded-2xl bg-brand-primary flex items-center justify-center text-4xl shadow-lg">
               <span className="text-white">🚚</span>
             </div>
             <h1 className="text-4xl font-bold text-green-600 mt-6 tracking-tight">
@@ -30,25 +31,25 @@ const DemoPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }
 
           {/* Botones principales */}
           <div className="space-y-4">
-            <button
+            <Button
               onClick={() => onNavigate('dashboard')}
-              className="w-full py-4 px-6 rounded-2xl bg-green-600 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:bg-green-700 transform hover:scale-105 transition-all duration-300"
+              variant="primary"
+              size="xl"
+              className="w-full"
             >
-              <span className="flex items-center justify-center">
-                <span className="mr-3 text-xl">📊</span>
-                Ir al Dashboard
-              </span>
-            </button>
+              <span className="mr-3 text-xl">📊</span>
+              Ir al Dashboard
+            </Button>
 
-            <button
+            <Button
               onClick={() => onNavigate('puntos-venta')}
-              className="w-full py-4 px-6 rounded-2xl bg-blue-600 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:bg-blue-700 transform hover:scale-105 transition-all duration-300"
+              variant="secondary"
+              size="xl"
+              className="w-full"
             >
-              <span className="flex items-center justify-center">
-                <span className="mr-3 text-xl">🎯</span>
-                Puntos de Venta
-              </span>
-            </button>
+              <span className="mr-3 text-xl">🎯</span>
+              Puntos de Venta
+            </Button>
           </div>
 
           {/* Footer */}
@@ -80,7 +81,7 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-green-600 to-green-700 shadow-lg">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-brand-primary to-green-700 shadow-lg">
                 <span className="text-lg">🚚</span>
               </div>
               <div className="ml-3">
@@ -88,12 +89,13 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
                 <p className="text-xs text-gray-500">Logistics Platform</p>
               </div>
             </div>
-            <button
+            <Button
               onClick={() => onNavigate('demo')}
-              className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border rounded-lg hover:bg-gray-50"
+              variant="outline"
+              size="sm"
             >
               ← Volver
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -166,12 +168,14 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
                 Registra y administra tus puntos de venta con nuestro flujo optimizado
               </p>
               <div className="mt-8">
-                <button
+                <Button
                   onClick={() => onNavigate('puntos-venta')}
-                  className="bg-white text-green-600 font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                  variant="outline"
+                  size="lg"
+                  className="bg-white text-green-600 hover:bg-white hover:text-green-700 font-bold shadow-lg hover:shadow-xl"
                 >
                   Acceder a Puntos de Venta →
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -204,19 +208,22 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
               </p>
             </div>
             <div className="flex space-x-4">
-              <button
+              <Button
                 onClick={() => onNavigate('dashboard')}
-                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border rounded-lg hover:bg-gray-50"
+                variant="outline"
+                size="sm"
               >
                 ← Dashboard
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={abrirModal}
-                className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center space-x-2"
+                variant="primary"
+                size="lg"
+                className="transform hover:-translate-y-0.5"
               >
                 <span className="text-lg">+</span>
                 <span>Nuevo punto de venta</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -255,8 +262,9 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
         {/* Loading state */}
         {state.cargando && (
           <div className="text-center py-16">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Cargando puntos de venta...</p>
+            <div className="mx-auto mb-4">
+              <LoadingSpinner size="xl" text="Cargando puntos de venta..." />
+            </div>
           </div>
         )}
 
