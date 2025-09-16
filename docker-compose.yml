@@ -1,3 +1,6 @@
+# Production Environment - Full stack with PostgreSQL + Redis
+# Usage: docker-compose up --build -d
+# Ports: Frontend:3002, Backend:3001, PostgreSQL:5432, Redis:6379
 version: '3.8'
 
 services:

@@ -1,3 +1,6 @@
+# Development Environment - Local PostgreSQL with hot reload
+# Usage: docker-compose -f docker-compose.dev.yml up --build
+# Ports: Frontend:3002, Backend:3001, PostgreSQL:5432, Debug:9229
 version: '3.8'
 
 services:

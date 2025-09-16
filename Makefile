@@ -1,11 +1,12 @@
 # Carreta SaaS Development Commands
-.PHONY: help dev up down build logs clean install migrate
+.PHONY: help dev simple up down build logs clean install migrate
 
 # Default target
 help:
 	@echo "=== Carreta SaaS Development Commands ==="
-	@echo "make dev     - Start development environment"
-	@echo "make up      - Start production environment"
+	@echo "make dev     - Start development environment (local PostgreSQL)"
+	@echo "make simple  - Start simple dev environment (Supabase connection)"
+	@echo "make up      - Start production environment (full stack)"
 	@echo "make down    - Stop all containers"
 	@echo "make build   - Build all Docker images"
 	@echo "make logs    - Show logs from all containers"
@@ -14,10 +15,15 @@ help:
 	@echo "make migrate - Run database migrations"
 	@echo "make test    - Run tests"
 
-# Development environment
+# Development environment (local PostgreSQL)
 dev:
 	@echo "🚀 Starting development environment..."
 	@docker-compose -f docker-compose.dev.yml up --build
+
+# Simple development environment (Supabase)
+simple:
+	@echo "🚀 Starting simple development environment..."
+	@docker-compose -f docker-compose.simple.yml up --build
 
 # Production environment
 up:
@@ -28,6 +34,7 @@ up:
 down:
 	@echo "🛑 Stopping all containers..."
 	@docker-compose -f docker-compose.dev.yml down 2>/dev/null || true
+	@docker-compose -f docker-compose.simple.yml down 2>/dev/null || true
 	@docker-compose down 2>/dev/null || true
 
 # Build all images

@@ -1,3 +1,7 @@
+# Simple Development Environment - Supabase connection (no local DB)
+# Usage: docker-compose -f docker-compose.simple.yml up --build
+# Ports: Frontend:3002, Backend:3001, Debug:9229
+# Requires: DATABASE_URL pointing to Supabase
 version: '3.8'
 
 services:
@@ -14,7 +18,7 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET}
     ports:
-      - "3003:3001"
+      - "3001:3001"
       - "9229:9229" # Debugger port
     volumes:
       - ./backend/src:/app/src:ro
@@ -31,7 +35,7 @@ services:
     container_name: carreta-frontend-dev
     restart: unless-stopped
     environment:
-      VITE_API_URL: http://localhost:3003/api
+      VITE_API_URL: http://localhost:3001/api
     ports:
       - "3002:5173"
     volumes:
