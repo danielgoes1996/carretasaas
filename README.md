@@ -1,299 +1,234 @@
-# Carreta SaaS - Backend Multi-tenant
+# 🚛 Carreta SaaS - Multi-tenant Platform
 
-Backend profesional para SaaS multi-tenant desarrollado con Node.js, Express, TypeScript y Prisma (PostgreSQL).
+Backend y frontend profesional para SaaS multi-tenant desarrollado con Node.js, Express, TypeScript, React y PostgreSQL.
 
 ## 🏗️ Arquitectura
 
 - **Multi-tenant**: Aislamiento completo por `empresa_id`
-- **Autenticación**: JWT + bcrypt para seguridad robusta
-- **Base de datos**: PostgreSQL con Prisma ORM
-- **Validación**: Zod para validación de esquemas
-- **Seguridad**: Helmet, CORS, Rate limiting
+- **Backend**: Node.js + Express + TypeScript + Prisma ORM
+- **Frontend**: React + TypeScript + Tailwind CSS + Vite
+- **Base de datos**: PostgreSQL 15
+- **Cache**: Redis (opcional)
+- **Contenedorización**: Docker + Docker Compose
 
 ## 📁 Estructura del Proyecto
 
 ```
 carreta-saas/
-├── src/
-│   ├── config/           # Configuración de env y database
-│   ├── controllers/      # Lógica de negocio
-│   ├── middleware/       # Autenticación y manejo de errores
-│   ├── routes/          # Definición de rutas
-│   ├── utils/           # Utilidades (JWT, etc.)
-│   └── server.ts        # Punto de entrada del servidor
-├── prisma/
-│   └── schema.prisma    # Esquema de base de datos
-└── package.json
+├── backend/                 # API Node.js + Express
+│   ├── src/                 # Código fuente TypeScript
+│   ├── prisma/             # Esquemas y migraciones
+│   ├── Dockerfile          # Imagen de producción
+│   ├── Dockerfile.dev      # Imagen de desarrollo
+│   └── package.json
+├── frontend/               # React + TypeScript
+│   ├── src/                # Código fuente React
+│   ├── public/             # Assets estáticos
+│   ├── Dockerfile          # Imagen con Nginx
+│   ├── Dockerfile.dev      # Imagen de desarrollo
+│   └── package.json
+├── scripts/                # Scripts de automatización
+├── docker-compose.yml      # Producción
+├── docker-compose.dev.yml  # Desarrollo
+├── Makefile               # Comandos de desarrollo
+└── README.md
 ```
 
 ## 🚀 Inicio Rápido
 
-### 1. Instalación
+### Prerrequisitos
+
+- Docker y Docker Compose
+- Node.js 20+ (para desarrollo local)
+- Git
+
+### 1. Configuración Inicial
 
 ```bash
 # Clonar el repositorio
 git clone <url-del-repo>
 cd carreta-saas
 
-# Instalar dependencias
-npm install
+# Ejecutar configuración inicial
+./scripts/setup.sh
 ```
 
-### 2. Configuración de Variables de Entorno
+### 2. Desarrollo
 
 ```bash
-# Copiar archivo de ejemplo
-cp .env.example .env
+# Iniciar entorno de desarrollo
+make dev
+# o
+./scripts/dev.sh
 
-# Editar .env con tus configuraciones
-nano .env
+# La aplicación estará disponible en:
+# 🌐 Frontend: http://localhost:3002
+# 📡 Backend API: http://localhost:3001/api
+# 📚 API Docs: http://localhost:3001/api/docs
 ```
 
-**Configuración para Supabase:**
-```env
-DATABASE_URL="postgresql://postgres:[PASSWORD]@[PROJECT_REF].supabase.co:5432/postgres"
-JWT_SECRET="tu_jwt_secret_super_seguro_de_al_menos_32_caracteres"
-PORT=3001
-NODE_ENV=development
-```
-
-**Configuración local con PostgreSQL:**
-```env
-DATABASE_URL="postgresql://username:password@localhost:5432/carreta_saas"
-JWT_SECRET="tu_jwt_secret_super_seguro_de_al_menos_32_caracteres"
-PORT=3001
-NODE_ENV=development
-```
-
-### 3. Base de Datos
+### 3. Producción
 
 ```bash
-# Generar cliente de Prisma
-npm run prisma:generate
+# Iniciar entorno de producción
+make up
 
 # Ejecutar migraciones
-npm run prisma:migrate
-
-# (Opcional) Abrir Prisma Studio
-npm run prisma:studio
+make migrate
 ```
 
-### 4. Ejecutar el Servidor
+## 🛠️ Comandos de Desarrollo
 
-```bash
-# Modo desarrollo
-npm run dev
-
-# Build para producción
-npm run build
-npm start
-```
-
-El servidor estará disponible en `http://localhost:3001`
+| Comando | Descripción |
+|---------|-------------|
+| `make dev` | Inicia entorno de desarrollo |
+| `make up` | Inicia entorno de producción |
+| `make down` | Detiene todos los contenedores |
+| `make build` | Construye todas las imágenes |
+| `make logs` | Muestra logs de los contenedores |
+| `make clean` | Limpia contenedores y volúmenes |
+| `make install` | Instala dependencias localmente |
+| `make migrate` | Ejecuta migraciones de BD |
+| `make test` | Ejecuta pruebas |
+| `make studio` | Abre Prisma Studio |
 
 ## 📡 API Endpoints
 
 ### 🔐 Autenticación
-
-**POST /api/auth/register**
-Registra nueva empresa + usuario administrador
-```json
-{
-  "empresa": {
-    "nombre": "Mi Empresa",
-    "rfc": "RFC123456789",
-    "direccion": "Calle Principal 123",
-    "email": "contacto@miempresa.com"
-  },
-  "usuario": {
-    "nombre": "Juan Pérez",
-    "email": "admin@miempresa.com",
-    "password": "password123"
-  }
-}
-```
-
-**POST /api/auth/login**
-```json
-{
-  "email": "admin@miempresa.com",
-  "password": "password123"
-}
-```
+- `POST /api/auth/register` - Registrar empresa + usuario admin
+- `POST /api/auth/login` - Iniciar sesión
 
 ### 👥 Usuarios (Requiere autenticación)
-
-**POST /api/usuarios** (Solo administradores)
-```json
-{
-  "nombre": "María García",
-  "email": "maria@miempresa.com",
-  "password": "password123",
-  "rol": "OPERADOR"
-}
-```
-
-**GET /api/usuarios**
-Lista usuarios de la empresa autenticada
+- `GET /api/usuarios` - Listar usuarios de la empresa
+- `POST /api/usuarios` - Crear usuario (solo admins)
 
 ### 🏪 Clientes (Requiere autenticación)
+- `GET /api/clientes` - Listar clientes con filtros
+- `POST /api/clientes` - Crear cliente
+- `GET /api/clientes/:id` - Obtener cliente específico
+- `PUT /api/clientes/:id` - Actualizar cliente
+- `DELETE /api/clientes/:id` - Desactivar cliente
 
-**POST /api/clientes**
-```json
-{
-  "nombre": "Tienda Central",
-  "direccion": "Av. Reforma 456",
-  "telefono": "+52555123456",
-  "tipo": "Retail",
-  "lat": 19.4326,
-  "lng": -99.1332
-}
-```
+## 🔒 Seguridad
 
-**GET /api/clientes**
-- Query params: `?search=tienda&activo=true&page=1&limit=10`
+- **JWT Authentication**: Tokens con expiración de 7 días
+- **Password Hashing**: bcrypt con 12 salt rounds
+- **Rate Limiting**: 100 requests por 15 minutos
+- **CORS Protection**: Configurado para orígenes específicos
+- **Helmet**: Headers de seguridad aplicados
+- **Input Validation**: Zod para validación robusta
+- **Multi-tenant Isolation**: Filtrado automático por empresa
 
-**GET /api/clientes/:id**
-Obtener cliente específico
+## 🗄️ Base de Datos
 
-**PUT /api/clientes/:id**
-Actualizar cliente
+### Modelos Principales
 
-**DELETE /api/clientes/:id**
-Desactivar cliente (soft delete)
+- **Empresa**: Entidad principal del tenant
+- **Usuario**: Usuarios con roles (ADMIN/OPERADOR)
+- **Cliente**: Puntos de venta con geolocalización
 
-## 🔒 Autenticación
-
-Todas las rutas protegidas requieren header:
-```
-Authorization: Bearer <jwt_token>
-```
-
-El token JWT contiene:
-```json
-{
-  "id": "user_id",
-  "empresaId": "empresa_id",
-  "rol": "ADMIN|OPERADOR"
-}
-```
-
-## 🗄️ Modelo de Datos
-
-### Empresa
-- Entidad principal del tenant
-- Un administrador por empresa al registrarse
-- Relación 1:N con usuarios y clientes
-
-### Usuario
-- Email único globalmente
-- Roles: ADMIN (puede crear usuarios) | OPERADOR
-- Pertenece a una empresa
-
-### Cliente
-- Puntos de venta de la empresa
-- Índice único por (nombre + dirección + empresaId)
-- Soft delete con campo `activo`
-- Coordenadas opcionales para geolocalización
-
-## 🛡️ Seguridad Multi-tenant
-
-- **Filtrado automático**: Todas las consultas filtran por `empresaId`
-- **Validación de pertenencia**: Los recursos solo son accesibles por la empresa propietaria
-- **Tokens JWT**: Contienen `empresaId` para aislamiento
-- **Validación de duplicados**: Por empresa, no globalmente
-
-## 📋 Ejemplos de Requests
-
-### Flujo completo con curl:
+### Migraciones
 
 ```bash
-# 1. Registrar empresa
-curl -X POST http://localhost:3001/api/auth/register \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "empresa": {
-      "nombre": "Mi Empresa",
-      "email": "contacto@miempresa.com"
-    },
-    "usuario": {
-      "nombre": "Admin",
-      "email": "admin@miempresa.com",
-      "password": "password123"
-    }
-  }'
+# Ejecutar migraciones
+docker-compose exec backend npx prisma migrate deploy
 
-# 2. Login (obtener token)
-curl -X POST http://localhost:3001/api/auth/login \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "email": "admin@miempresa.com",
-    "password": "password123"
-  }'
+# Generar cliente Prisma
+docker-compose exec backend npx prisma generate
 
-# 3. Crear cliente (usar token del paso 2)
-curl -X POST http://localhost:3001/api/clientes \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \\
-  -d '{
-    "nombre": "Tienda Centro",
-    "direccion": "Calle Principal 123"
-  }'
-
-# 4. Listar clientes
-curl -X GET http://localhost:3001/api/clientes \\
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+# Abrir Prisma Studio
+docker-compose exec backend npx prisma studio
 ```
 
-## 🔧 Scripts Disponibles
+## 🌍 Variables de Entorno
 
-```bash
-npm run dev          # Servidor de desarrollo
-npm run build        # Build para producción
-npm start            # Ejecutar build de producción
-npm run prisma:generate   # Generar cliente Prisma
-npm run prisma:migrate    # Ejecutar migraciones
-npm run prisma:studio     # Interface visual de BD
-npm run prisma:reset      # Reset completo de BD
-```
+### Archivo `.env` principal:
 
-## 🚀 Deploy
-
-### Preparación para producción:
-1. Configurar `DATABASE_URL` de producción
-2. Configurar `JWT_SECRET` seguro (32+ caracteres)
-3. Ejecutar `npm run build`
-4. Ejecutar migraciones en producción
-5. Ejecutar `npm start`
-
-### Variables de entorno de producción:
 ```env
-NODE_ENV=production
-DATABASE_URL="postgresql://..."
-JWT_SECRET="secret_super_seguro_para_produccion"
+# Base de datos
+POSTGRES_PASSWORD=your_secure_password
+DATABASE_URL="postgresql://postgres:password@localhost:5432/carreta_saas"
+
+# JWT Secret (generar con: openssl rand -base64 32)
+JWT_SECRET="your_jwt_secret_key_minimum_32_characters"
+
+# Configuración
+NODE_ENV=development
 PORT=3001
+VITE_API_URL=http://localhost:3001/api
 ```
 
 ## 🧪 Testing
 
 ```bash
-# Health check
+# Ejecutar todas las pruebas
+make test
+
+# Pruebas del backend
+cd backend && npm test
+
+# Pruebas del frontend
+cd frontend && npm test
+```
+
+## 🚀 Despliegue
+
+### Docker Compose (Recomendado)
+
+```bash
+# 1. Configurar variables de entorno de producción
+cp .env.example .env
+# Editar .env con valores de producción
+
+# 2. Iniciar aplicación
+docker-compose up -d
+
+# 3. Ejecutar migraciones
+docker-compose exec backend npx prisma migrate deploy
+```
+
+### Variables de Entorno de Producción
+
+```env
+NODE_ENV=production
+POSTGRES_PASSWORD=secure_production_password
+JWT_SECRET=super_secure_jwt_secret_for_production_minimum_32_chars
+DATABASE_URL="postgresql://user:pass@host:5432/carreta_saas"
+```
+
+## 📊 Monitoreo
+
+Los contenedores incluyen health checks:
+
+```bash
+# Verificar estado de los servicios
+docker-compose ps
+
+# Ver logs en tiempo real
+docker-compose logs -f
+
+# Health check manual
 curl http://localhost:3001/api/health
 ```
 
-Respuesta esperada:
-```json
-{
-  "ok": true,
-  "message": "Carreta SaaS API funcionando correctamente",
-  "timestamp": "2024-01-20T10:00:00.000Z"
-}
-```
+## 🤝 Contribución
+
+1. Fork el proyecto
+2. Crear rama para feature (`git checkout -b feature/AmazingFeature`)
+3. Commit cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abrir Pull Request
 
 ## 📄 Licencia
 
-MIT License - Ver archivo LICENSE para más detalles.
+Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para detalles.
 
 ## 🆘 Soporte
 
-Para reportar problemas o sugerir mejoras, crear un issue en el repositorio del proyecto.
+- 📚 Documentación API: http://localhost:3001/api/docs
+- 🐛 Reportar bugs: Crear issue en el repositorio
+- 💬 Discusiones: GitHub Discussions
+
+---
+
+**Desarrollado con ❤️ para la gestión eficiente de puntos de venta**

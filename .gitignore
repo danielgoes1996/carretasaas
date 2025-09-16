@@ -107,3 +107,13 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+# Docker
+.dockerignore
+
+# Database
+*.db
+*.sqlite
+
+# Prisma
+.env.backup

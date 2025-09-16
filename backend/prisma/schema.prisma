@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMIN
+  OPERADOR
+}
+
+model Empresa {
+  id        String   @id @default(uuid())
+  nombre    String
+  rfc       String?
+  direccion String?
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  // Campos de branding - comentados temporalmente hasta aplicar migración
+  // logoUrl    String?
+  // primary    String  @default("#2E7D32")
+  // secondary  String  @default("#FBC02D")
+  // neutral    String  @default("#333333")
+  // background String  @default("#F5F5F5")
+  // font       String  @default("Inter")
+
+  // Relaciones
+  usuarios  Usuario[]
+  clientes  Cliente[]
+
+  @@map("empresas")
+}
+
+model Usuario {
+  id           String   @id @default(uuid())
+  nombre       String
+  email        String   @unique
+  passwordHash String
+  rol          Rol      @default(OPERADOR)
+  empresaId    String
+  createdAt    DateTime @default(now())
+
+  // Relaciones
+  empresa      Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  @@map("usuarios")
+}
+
+model Cliente {
+  id        String    @id @default(uuid())
+  nombre    String
+  direccion String
+  telefono  String?
+  tipo      String?
+  lat       Float?
+  lng       Float?
+  activo    Boolean   @default(true)
+  empresaId String
+  fechaAlta DateTime  @default(now())
+
+  // Relaciones
+  empresa   Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  // Índice compuesto para evitar duplicados por empresa
+  @@unique([nombre, direccion, empresaId], name: "unique_cliente_por_empresa")
+  @@map("clientes")
+}
