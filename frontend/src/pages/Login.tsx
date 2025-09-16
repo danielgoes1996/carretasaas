@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Input, Button, Card, CardHeader, CardContent } from '../components/ui';
 import { useBranding } from '../context/BrandingContext';
-import { apiService } from '../services/api';
+import { apiService } from '../services/backend-api';
 import { LoginCredentials } from '../types';
 
 export interface LoginProps {

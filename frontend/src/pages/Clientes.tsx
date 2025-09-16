@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { Button, Card, CardHeader, CardContent, Table, Input, Modal, StatusBadge, type Column } from '../components/ui';
-import { apiService } from '../services/api';
+import { apiService } from '../services/backend-api';
 import { Cliente } from '../types';
 
 // Datos mock para desarrollo
