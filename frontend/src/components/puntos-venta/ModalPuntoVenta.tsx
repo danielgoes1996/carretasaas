@@ -121,9 +121,9 @@ export default function ModalPuntoVenta() {
                     key={metodo.id}
                     onClick={() => handleSeleccionarMetodo(metodo.id)}
                     className={`
-                      p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md
+                      p-md border-2 rounded-lg cursor-pointer transition-all duration-normal ease-out hover:shadow-md
                       ${colorClasses[metodo.color]}
-                      ${isSelected ? 'scale-105 shadow-lg' : ''}
+                      ${isSelected ? 'scale-105 shadow-md' : ''}
                     `}
                   >
                     <div className="flex items-center space-x-4">
@@ -313,7 +313,7 @@ export default function ModalPuntoVenta() {
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div className="relative bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <div>

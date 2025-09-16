@@ -86,12 +86,42 @@ export default {
         'display-sm': ['2.25rem', { lineHeight: '2.5rem', fontWeight: '800' }],   // 36px
         'display-md': ['3rem', { lineHeight: '1', fontWeight: '800' }],           // 48px
       },
+      spacing: {
+        // 8px grid system
+        'xs': 'var(--spacing-xs)',    // 4px
+        'sm': 'var(--spacing-sm)',    // 8px
+        'md': 'var(--spacing-md)',    // 16px
+        'lg': 'var(--spacing-lg)',    // 24px
+        'xl': 'var(--spacing-xl)',    // 32px
+        '2xl': 'var(--spacing-2xl)',  // 48px
+        '3xl': 'var(--spacing-3xl)',  // 64px
+        '4xl': 'var(--spacing-4xl)',  // 80px
+        '5xl': 'var(--spacing-5xl)',  // 96px
+      },
       boxShadow: {
+        'xs': 'var(--shadow-xs)',
+        'sm': 'var(--shadow-sm)',
+        'md': 'var(--shadow-md)',
+        'lg': 'var(--shadow-lg)',
+        'xl': 'var(--shadow-xl)',
+        // Legacy shadows (to be phased out)
         'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
         'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
         'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
         'medium': '0 4px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
         'large': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+      },
+      transitionDuration: {
+        'fast': 'var(--duration-fast)',
+        'normal': 'var(--duration-normal)',
+        'slow': 'var(--duration-slow)',
+        'slower': 'var(--duration-slower)',
+      },
+      transitionTimingFunction: {
+        'ease-in': 'var(--ease-in)',
+        'ease-out': 'var(--ease-out)',
+        'ease-in-out': 'var(--ease-in-out)',
+        'ease-bounce': 'var(--ease-bounce)',
       }
     },
   },

@@ -26,22 +26,22 @@ const colorVariants = {
 
 const sizeVariants = {
   sm: {
-    card: 'p-4',
+    card: 'p-md',
     icon: 'w-8 h-8 text-xl',
-    title: 'text-xs',
-    value: 'text-lg',
+    title: 'text-body-sm',
+    value: 'text-heading-md',
   },
   md: {
-    card: 'p-6',
+    card: 'p-lg',
     icon: 'w-10 h-10 text-2xl',
-    title: 'text-sm',
-    value: 'text-2xl',
+    title: 'text-body-md',
+    value: 'text-heading-lg',
   },
   lg: {
-    card: 'p-8',
+    card: 'p-xl',
     icon: 'w-12 h-12 text-3xl',
-    title: 'text-base',
-    value: 'text-3xl',
+    title: 'text-body-lg',
+    value: 'text-heading-xl',
   },
 };
 
@@ -61,7 +61,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   return (
     <div
       className={cn(
-        'bg-white rounded-lg shadow border border-gray-200 hover:shadow-md transition-shadow',
+        'bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-all duration-normal ease-out',
         sizeConfig.card,
         className
       )}

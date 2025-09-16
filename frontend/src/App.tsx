@@ -11,11 +11,11 @@ type View = 'demo' | 'dashboard' | 'puntos-venta';
 const DemoPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }) => (
   <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50 p-4">
     <div className="w-full max-w-md">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 border border-gray-200">
+      <div className="bg-white rounded-2xl shadow-xl p-2xl border border-gray-200">
         <div className="text-center">
           {/* Logo */}
           <div className="mb-8">
-            <div className="w-24 h-24 mx-auto rounded-2xl bg-brand-primary flex items-center justify-center text-4xl shadow-lg">
+            <div className="w-24 h-24 mx-auto rounded-2xl bg-brand-primary flex items-center justify-center text-4xl shadow-md">
               <span className="text-white">🚚</span>
             </div>
             <h1 className="text-display-md text-brand-primary mt-6 tracking-tight">
@@ -81,7 +81,7 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-brand-primary to-green-700 shadow-lg">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-brand-primary to-green-700 shadow-sm">
                 <span className="text-lg">🚚</span>
               </div>
               <div className="ml-3">
@@ -166,7 +166,7 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
         </div>
 
         {/* CTA para Puntos de Venta */}
-        <div className="bg-gradient-to-r from-green-500 to-blue-600 rounded-2xl shadow-xl">
+        <div className="bg-gradient-to-r from-green-500 to-blue-600 rounded-2xl shadow-lg">
           <div className="px-6 py-8 sm:px-10 sm:py-12">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-heading-xl text-white">
