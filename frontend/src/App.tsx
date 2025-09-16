@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { PuntosVentaProvider, usePuntosVenta, PuntoVentaData } from './context/PuntosVentaContext';
+import { PuntosVentaProvider, usePuntosVenta } from './context/PuntosVentaContext';
+import type { PuntoVentaData } from './context/PuntosVentaContext';
 import ModalPuntoVenta from './components/puntos-venta/ModalPuntoVenta';
 
 type View = 'demo' | 'dashboard' | 'puntos-venta';

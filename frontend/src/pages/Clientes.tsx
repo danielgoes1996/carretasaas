@@ -1,8 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { DashboardLayout } from '../layouts/DashboardLayout';
-import { Button, Card, CardHeader, CardContent, Table, Input, Modal, StatusBadge, type Column } from '../components/ui';
+import { Button, Card, CardHeader, CardContent, Table, Input, Modal } from '../components/ui';
 import { apiService } from '../services/backend-api';
-import { Cliente } from '../types';
+import type { Cliente } from '../types';
+
+// Tipos locales
+interface Column<T> {
+  header: string;
+  accessor: keyof T | string;
+  render?: (value: any, row: T) => React.ReactNode;
+}
+
+// Componente StatusBadge simple
+const StatusBadge: React.FC<{ status: string; children: React.ReactNode }> = ({ status, children }) => (
+  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+    status === 'activo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+  }`}>
+    {children}
+  </span>
+);
 
 // Datos mock para desarrollo
 const mockClientes: Cliente[] = [

@@ -1,4 +1,4 @@
-import { AuthResponse, LoginCredentials, RegisterData, Cliente, Branding } from '../types';
+import type { AuthResponse, LoginCredentials, RegisterData, Cliente, Branding } from '../types';
 
 // Configuración base de la API
 const API_BASE_URL = 'http://localhost:3001/api';
