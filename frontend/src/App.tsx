@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PuntosVentaProvider, usePuntosVenta } from './context/PuntosVentaContext';
 import type { PuntoVentaData } from './context/PuntosVentaContext';
 import ModalPuntoVenta from './components/puntos-venta/ModalPuntoVenta';
-import { MetricCard, EmptyState, LoadingSpinner } from './components/shared';
+import { MetricCard, EmptyState, LoadingSpinner, Breadcrumbs } from './components/shared';
 import { Button } from './components/ui/button';
 
 type View = 'demo' | 'dashboard' | 'puntos-venta';
@@ -18,13 +18,13 @@ const DemoPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }
             <div className="w-24 h-24 mx-auto rounded-2xl bg-brand-primary flex items-center justify-center text-4xl shadow-lg">
               <span className="text-white">🚚</span>
             </div>
-            <h1 className="text-4xl font-bold text-green-600 mt-6 tracking-tight">
+            <h1 className="text-display-md text-brand-primary mt-6 tracking-tight">
               Carreta
             </h1>
-            <div className="text-lg font-semibold text-gray-800 mt-1">
+            <div className="text-heading-md text-gray-800 mt-1">
               SaaS Logistics Platform
             </div>
-            <div className="text-sm text-gray-500 mt-2">
+            <div className="text-body-md text-gray-500 mt-2">
               Multi-tenant • Modern • Responsive
             </div>
           </div>
@@ -85,8 +85,8 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
                 <span className="text-lg">🚚</span>
               </div>
               <div className="ml-3">
-                <h1 className="text-xl font-bold tracking-tight">Carreta SaaS</h1>
-                <p className="text-xs text-gray-500">Logistics Platform</p>
+                <h1 className="text-heading-md tracking-tight">Carreta SaaS</h1>
+                <p className="text-body-sm text-gray-500">Logistics Platform</p>
               </div>
             </div>
             <Button
@@ -122,9 +122,17 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
 
       {/* Contenido */}
       <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <Breadcrumbs
+            items={[
+              { label: 'Inicio', onClick: () => onNavigate('demo'), icon: '🏠' },
+              { label: 'Dashboard' }
+            ]}
+          />
+        </div>
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="mt-2 text-gray-600">Bienvenido al sistema de gestión logística</p>
+          <h1 className="text-heading-xl text-gray-900">Dashboard</h1>
+          <p className="mt-2 text-body-lg text-gray-600">Bienvenido al sistema de gestión logística</p>
         </div>
 
         {/* Stats cards con datos reales del Context */}
@@ -161,10 +169,10 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
         <div className="bg-gradient-to-r from-green-500 to-blue-600 rounded-2xl shadow-xl">
           <div className="px-6 py-8 sm:px-10 sm:py-12">
             <div className="max-w-3xl mx-auto text-center">
-              <h2 className="text-3xl font-bold text-white">
+              <h2 className="text-heading-xl text-white">
                 🎯 Gestión de Puntos de Venta
               </h2>
-              <p className="mt-4 text-xl text-green-100">
+              <p className="mt-4 text-heading-sm text-green-100">
                 Registra y administra tus puntos de venta con nuestro flujo optimizado
               </p>
               <div className="mt-8">
@@ -200,10 +208,10 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-heading-xl text-gray-900">
                 🏪 Puntos de Venta
               </h1>
-              <p className="text-gray-600 mt-1">
+              <p className="text-body-lg text-gray-600 mt-1">
                 Gestiona y registra los puntos de venta de tu territorio
               </p>
             </div>
@@ -231,6 +239,15 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
 
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6">
+          <Breadcrumbs
+            items={[
+              { label: 'Inicio', onClick: () => onNavigate('demo'), icon: '🏠' },
+              { label: 'Dashboard', onClick: () => onNavigate('dashboard') },
+              { label: 'Puntos de Venta' }
+            ]}
+          />
+        </div>
         {/* Métricas con datos reales del Context */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <MetricCard
@@ -317,7 +334,7 @@ function ListaPuntosVenta({ puntosVenta }: { puntosVenta: PuntoVentaData[] }) {
     <div className="mt-8">
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-heading-md text-gray-900">
             Puntos de Venta ({puntosVenta.length})
           </h2>
         </div>
@@ -327,11 +344,11 @@ function ListaPuntosVenta({ puntosVenta }: { puntosVenta: PuntoVentaData[] }) {
               <div key={punto.id || index} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="font-semibold text-gray-900">{punto.nombreTienda}</h3>
-                    <p className="text-sm text-gray-600 mt-1">{punto.tipoTienda}</p>
-                    <p className="text-sm text-gray-500 mt-2">{punto.direccionCompleta}</p>
+                    <h3 className="text-heading-sm text-gray-900">{punto.nombreTienda}</h3>
+                    <p className="text-body-md text-gray-600 mt-1">{punto.tipoTienda}</p>
+                    <p className="text-body-md text-gray-500 mt-2">{punto.direccionCompleta}</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                  <span className={`px-2 py-1 rounded-full text-body-sm font-semibold ${
                     punto.modalidadVenta === 'contado'
                       ? 'bg-blue-100 text-blue-800'
                       : 'bg-purple-100 text-purple-800'
@@ -339,13 +356,13 @@ function ListaPuntosVenta({ puntosVenta }: { puntosVenta: PuntoVentaData[] }) {
                     {punto.modalidadVenta}
                   </span>
                 </div>
-                <div className="mt-4 flex items-center text-sm text-gray-500">
+                <div className="mt-4 flex items-center text-body-md text-gray-500">
                   <span>📞 {punto.telefono}</span>
                   <span className="mx-2">•</span>
                   <span>👤 {punto.encargado}</span>
                 </div>
                 {punto.fechaCreacion && (
-                  <div className="mt-2 text-xs text-gray-400">
+                  <div className="mt-2 text-body-sm text-gray-400">
                     Creado: {new Date(punto.fechaCreacion).toLocaleDateString()}
                   </div>
                 )}

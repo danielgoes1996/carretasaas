@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { usePuntosVenta } from '../../context/PuntosVentaContext';
 import { Button } from '../ui/button';
-import { LoadingSpinner } from '../shared';
+import { LoadingSpinner, FormField } from '../shared';
 
 export default function ModalPuntoVenta() {
   const { state, cerrarModal, siguientePaso, pasoAnterior, actualizarUbicacion, actualizarDatosBasicos, guardarPuntoVenta } = usePuntosVenta();
@@ -85,10 +85,10 @@ export default function ModalPuntoVenta() {
         return (
           <div className="p-6">
             <div className="text-center mb-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-heading-md text-gray-900 mb-2">
                 Define la ubicación del punto de venta
               </h3>
-              <p className="text-gray-600">
+              <p className="text-body-lg text-gray-600">
                 Selecciona cómo quieres definir la ubicación de la tienda
               </p>
             </div>
@@ -129,8 +129,8 @@ export default function ModalPuntoVenta() {
                     <div className="flex items-center space-x-4">
                       <div className="text-3xl">{metodo.icono}</div>
                       <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900">{metodo.titulo}</h4>
-                        <p className="text-sm text-gray-600 mt-1">{metodo.descripcion}</p>
+                        <h4 className="text-heading-sm text-gray-900">{metodo.titulo}</h4>
+                        <p className="text-body-md text-gray-600 mt-1">{metodo.descripcion}</p>
                       </div>
                       <div className={`
                         w-6 h-6 rounded-full border-2 transition-all duration-200
@@ -217,14 +217,14 @@ export default function ModalPuntoVenta() {
 
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Tipo de tienda *
-                  </label>
+                <FormField
+                  label="Tipo de tienda"
+                  required
+                  error={!datosBasicos.tipoTienda && error ? 'Este campo es requerido' : undefined}
+                >
                   <select
                     value={datosBasicos.tipoTienda}
                     onChange={(e) => setDatosBasicos({ ...datosBasicos, tipoTienda: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   >
                     <option value="">Seleccionar tipo</option>
                     <option value="Abarrotes">Abarrotes</option>
@@ -234,61 +234,60 @@ export default function ModalPuntoVenta() {
                     <option value="Ferretería">Ferretería</option>
                     <option value="Otros">Otros</option>
                   </select>
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Modalidad de venta *
-                  </label>
+                <FormField
+                  label="Modalidad de venta"
+                  required
+                >
                   <select
                     value={datosBasicos.modalidadVenta}
                     onChange={(e) => setDatosBasicos({ ...datosBasicos, modalidadVenta: e.target.value as 'contado' | 'consignacion' })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   >
                     <option value="contado">Contado</option>
                     <option value="consignacion">Consignación</option>
                   </select>
-                </div>
+                </FormField>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nombre de la tienda *
-                </label>
+              <FormField
+                label="Nombre de la tienda"
+                required
+                error={!datosBasicos.nombreTienda && error ? 'Este campo es requerido' : undefined}
+                helper="Nombre comercial del establecimiento"
+              >
                 <input
                   type="text"
                   value={datosBasicos.nombreTienda}
                   onChange={(e) => setDatosBasicos({ ...datosBasicos, nombreTienda: e.target.value })}
                   placeholder="Ej: Abarrotes San José"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Teléfono
-                </label>
+              <FormField
+                label="Teléfono"
+                helper="Número de contacto del establecimiento"
+              >
                 <input
                   type="tel"
                   value={datosBasicos.telefono}
                   onChange={(e) => setDatosBasicos({ ...datosBasicos, telefono: e.target.value })}
                   placeholder="Ej: 55 1234 5678"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nombre del encargado *
-                </label>
+              <FormField
+                label="Nombre del encargado"
+                required
+                error={!datosBasicos.encargado && error ? 'Este campo es requerido' : undefined}
+              >
                 <input
                   type="text"
                   value={datosBasicos.encargado}
                   onChange={(e) => setDatosBasicos({ ...datosBasicos, encargado: e.target.value })}
                   placeholder="Ej: Juan Pérez"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
-              </div>
+              </FormField>
             </div>
 
             {error && (
@@ -318,10 +317,10 @@ export default function ModalPuntoVenta() {
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-heading-lg text-gray-900">
                 Registrar nuevo punto de venta
               </h2>
-              <p className="text-gray-600 mt-1">
+              <p className="text-body-lg text-gray-600 mt-1">
                 Paso {pasoActual} de 3 - {pasos[pasoActual - 1].descripcion}
               </p>
             </div>

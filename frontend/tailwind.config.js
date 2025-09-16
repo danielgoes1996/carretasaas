@@ -74,6 +74,18 @@ export default {
         'xl': 'var(--radius-xl)',    /* 16px */
         '2xl': 'var(--radius-2xl)',  /* 24px */
       },
+      fontSize: {
+        // Typography scale with line heights
+        'body-sm': ['0.75rem', { lineHeight: '1rem' }],      // 12px
+        'body-md': ['0.875rem', { lineHeight: '1.25rem' }],  // 14px
+        'body-lg': ['1rem', { lineHeight: '1.5rem' }],       // 16px
+        'heading-sm': ['1.125rem', { lineHeight: '1.75rem', fontWeight: '600' }], // 18px
+        'heading-md': ['1.25rem', { lineHeight: '1.75rem', fontWeight: '600' }],  // 20px
+        'heading-lg': ['1.5rem', { lineHeight: '2rem', fontWeight: '700' }],      // 24px
+        'heading-xl': ['1.875rem', { lineHeight: '2.25rem', fontWeight: '700' }], // 30px
+        'display-sm': ['2.25rem', { lineHeight: '2.5rem', fontWeight: '800' }],   // 36px
+        'display-md': ['3rem', { lineHeight: '1', fontWeight: '800' }],           // 48px
+      },
       boxShadow: {
         'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
         'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
