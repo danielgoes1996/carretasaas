@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PuntosVentaProvider, usePuntosVenta } from './context/PuntosVentaContext';
 import type { PuntoVentaData } from './context/PuntosVentaContext';
 import ModalPuntoVenta from './components/puntos-venta/ModalPuntoVenta';
+import { MetricCard, EmptyState } from './components/shared';
 
 type View = 'demo' | 'dashboard' | 'puntos-venta';
 
@@ -126,32 +127,32 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
 
         {/* Stats cards con datos reales del Context */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {[
-            { title: 'Puntos Activos', value: state.metricas.activas.toString(), icon: '🏪', color: 'blue' },
-            { title: 'Entregas Hoy', value: '23', icon: '📦', color: 'green' },
-            { title: 'Rutas Activas', value: '8', icon: '🚛', color: 'purple' },
-            { title: 'Ingresos', value: '$12,450', icon: '💰', color: 'yellow' }
-          ].map((stat, index) => (
-            <div key={index} className="bg-white overflow-hidden shadow rounded-lg border">
-              <div className="p-5">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="text-2xl">{stat.icon}</div>
-                  </div>
-                  <div className="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
-                        {stat.title}
-                      </dt>
-                      <dd className="text-3xl font-bold text-gray-900">
-                        {stat.value}
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+          <MetricCard
+            title="Puntos Activos"
+            value={state.metricas.activas}
+            icon="🏪"
+            color="blue"
+          />
+          <MetricCard
+            title="Entregas Hoy"
+            value="23"
+            icon="📦"
+            color="green"
+            trend={{ value: 12, direction: 'up' }}
+          />
+          <MetricCard
+            title="Rutas Activas"
+            value="8"
+            icon="🚛"
+            color="purple"
+          />
+          <MetricCard
+            title="Ingresos"
+            value="$12,450"
+            icon="💰"
+            color="yellow"
+            description="Últimas 24 horas"
+          />
         </div>
 
         {/* CTA para Puntos de Venta */}
@@ -225,24 +226,30 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Métricas con datos reales del Context */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          {[
-            { title: 'Total Tiendas', value: state.metricas.totalTiendas.toString(), icon: '🏪', color: 'bg-blue-500' },
-            { title: 'Activas', value: state.metricas.activas.toString(), icon: '✅', color: 'bg-green-500' },
-            { title: 'Consignación', value: state.metricas.consignacion.toString(), icon: '🤝', color: 'bg-purple-500' },
-            { title: 'Contado', value: state.metricas.contado.toString(), icon: '💵', color: 'bg-yellow-500' }
-          ].map((metric, index) => (
-            <div key={index} className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-center">
-                <div className={`${metric.color} w-12 h-12 rounded-lg flex items-center justify-center text-white text-xl mr-4`}>
-                  {metric.icon}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-600">{metric.title}</p>
-                  <p className="text-2xl font-bold text-gray-900">{metric.value}</p>
-                </div>
-              </div>
-            </div>
-          ))}
+          <MetricCard
+            title="Total Tiendas"
+            value={state.metricas.totalTiendas}
+            icon="🏪"
+            color="blue"
+          />
+          <MetricCard
+            title="Activas"
+            value={state.metricas.activas}
+            icon="✅"
+            color="green"
+          />
+          <MetricCard
+            title="Consignación"
+            value={state.metricas.consignacion}
+            icon="🤝"
+            color="purple"
+          />
+          <MetricCard
+            title="Contado"
+            value={state.metricas.contado}
+            icon="💵"
+            color="yellow"
+          />
         </div>
 
         {/* Loading state */}
@@ -272,7 +279,15 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
         {!state.cargando && !state.error && (
           <>
             {state.puntosVenta.length === 0 ? (
-              <EmptyState onNuevoPuntoVenta={abrirModal} />
+              <EmptyState
+                icon="🏪"
+                title="No hay puntos de venta"
+                description="Comienza registrando tu primer punto de venta para empezar a gestionar tu territorio de ventas."
+                action={{
+                  text: "Registrar primer punto de venta",
+                  onClick: abrirModal
+                }}
+              />
             ) : (
               <ListaPuntosVenta puntosVenta={state.puntosVenta} />
             )}
@@ -286,43 +301,7 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
   );
 };
 
-// Componente para estado vacío
-function EmptyState({ onNuevoPuntoVenta }: { onNuevoPuntoVenta: () => void }) {
-  return (
-    <div className="text-center py-16">
-      <div className="max-w-md mx-auto">
-        {/* Icono */}
-        <div className="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
-          <span className="text-4xl text-gray-400">🏪</span>
-        </div>
-
-        {/* Mensaje */}
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">
-          No hay puntos de venta
-        </h3>
-        <p className="text-gray-600 mb-8">
-          Comienza registrando tu primer punto de venta para empezar a gestionar tu territorio de ventas.
-        </p>
-
-        {/* Botón CTA */}
-        <button
-          onClick={onNuevoPuntoVenta}
-          className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-8 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 inline-flex items-center space-x-2"
-        >
-          <span className="text-lg">+</span>
-          <span>Registrar primer punto de venta</span>
-        </button>
-
-        {/* Info adicional */}
-        <div className="mt-8 p-4 bg-blue-50 rounded-lg">
-          <p className="text-sm text-blue-800">
-            🎯 <strong>Context API integrado:</strong> Estado global, persistencia local, métricas en tiempo real y manejo de errores.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
+// Note: EmptyState component has been replaced with shared component
 
 // Componente para lista de puntos de venta
 function ListaPuntosVenta({ puntosVenta }: { puntosVenta: PuntoVentaData[] }) {
