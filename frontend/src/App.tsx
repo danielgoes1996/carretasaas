@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { PuntosVentaProviderSafe, usePuntosVentaSafe, PuntoVentaData } from './context/PuntosVentaContext';
-import ModalPuntoVentaSafe from './components/puntos-venta/ModalPuntoVentaSafe';
+import { PuntosVentaProvider, usePuntosVenta, PuntoVentaData } from './context/PuntosVentaContext';
+import ModalPuntoVenta from './components/puntos-venta/ModalPuntoVenta';
 
 type View = 'demo' | 'dashboard' | 'puntos-venta';
 
@@ -69,7 +69,7 @@ const DemoPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }
 
 // Dashboard simplificado
 const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }) => {
-  const { state } = usePuntosVentaSafe();
+  const { state } = usePuntosVenta();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -181,7 +181,7 @@ const DashboardPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavig
 
 // Página de Puntos de Venta con Context API
 const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNavigate }) => {
-  const { state, abrirModal, cargarPuntosVenta } = usePuntosVentaSafe();
+  const { state, abrirModal, cargarPuntosVenta } = usePuntosVenta();
 
   useEffect(() => {
     cargarPuntosVenta();
@@ -279,7 +279,7 @@ const PuntosVentaPage: React.FC<{ onNavigate: (view: View) => void }> = ({ onNav
         )}
 
         {/* Modal de registro completo */}
-        <ModalPuntoVentaSafe />
+        <ModalPuntoVenta />
       </div>
     </div>
   );
@@ -373,9 +373,9 @@ function ListaPuntosVenta({ puntosVenta }: { puntosVenta: PuntoVentaData[] }) {
 // Componente principal con Context Provider
 const AppWithContext: React.FC = () => {
   return (
-    <PuntosVentaProviderSafe>
+    <PuntosVentaProvider>
       <AppContent />
-    </PuntosVentaProviderSafe>
+    </PuntosVentaProvider>
   );
 };
 

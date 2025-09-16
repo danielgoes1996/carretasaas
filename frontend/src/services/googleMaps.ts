@@ -30,7 +30,7 @@ export interface PlaceResult {
 }
 
 // Clase para manejar Google Maps Services con manejo de errores mejorado
-export class GoogleMapsServiceSafe {
+export class GoogleMapsService {
   private loader: Loader | null = null;
   private isLoaded = false;
   private isLoading = false;
@@ -304,4 +304,4 @@ export class GoogleMapsServiceSafe {
 }
 
 // Instancia singleton del servicio
-export const googleMapsServiceSafe = new GoogleMapsServiceSafe();
+export const googleMapsService = new GoogleMapsService();

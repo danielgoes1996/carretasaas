@@ -279,7 +279,7 @@ interface PuntosVentaContextType {
 
 const PuntosVentaContext = createContext<PuntosVentaContextType | undefined>(undefined);
 
-export function PuntosVentaProviderSafe({ children }: { children: ReactNode }) {
+export function PuntosVentaProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(puntosVentaReducer, initialState);
 
   // Funciones de utilidad
@@ -376,10 +376,10 @@ export function PuntosVentaProviderSafe({ children }: { children: ReactNode }) {
   );
 }
 
-export function usePuntosVentaSafe() {
+export function usePuntosVenta() {
   const context = useContext(PuntosVentaContext);
   if (context === undefined) {
-    throw new Error('usePuntosVentaSafe debe ser usado dentro de un PuntosVentaProviderSafe');
+    throw new Error('usePuntosVenta debe ser usado dentro de un PuntosVentaProvider');
   }
   return context;
 }

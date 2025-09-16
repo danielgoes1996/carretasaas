@@ -11,18 +11,48 @@ export default function StepUbicacion() {
   const [cargandoBusqueda, setCargandoBusqueda] = useState(false);
   const [resultadosBusqueda, setResultadosBusqueda] = useState<PlaceResult[]>([]);
   const [errorBusqueda, setErrorBusqueda] = useState('');
+  const [googleMapsDisponible, setGoogleMapsDisponible] = useState(true);
+  const [cargandoMaps, setCargandoMaps] = useState(false);
   const [mapaManualListo, setMapaManualListo] = useState(false);
   const mapManualRef = useRef<HTMLDivElement>(null);
   const mapManualInstanceRef = useRef<google.maps.Map | null>(null);
   const markerManualRef = useRef<google.maps.Marker | null>(null);
 
+  // Verificar disponibilidad de Google Maps al montar
+  useEffect(() => {
+    const verificarGoogleMaps = async () => {
+      if (!googleMapsService.isAvailable()) {
+        setGoogleMapsDisponible(false);
+        console.warn('⚠️ Google Maps no está disponible:', googleMapsService.getError());
+        return;
+      }
+
+      setCargandoMaps(true);
+      try {
+        const funciona = await googleMapsService.testConnection();
+        setGoogleMapsDisponible(funciona);
+        if (!funciona) {
+          console.warn('⚠️ Google Maps no responde correctamente');
+        }
+      } catch (error) {
+        console.error('❌ Error verificando Google Maps:', error);
+        setGoogleMapsDisponible(false);
+      } finally {
+        setCargandoMaps(false);
+      }
+    };
+
+    verificarGoogleMaps();
+  }, []);
+
   const metodos = [
     {
       id: 'search' as const,
       titulo: 'Buscar por nombre',
-      descripcion: 'Busca el lugar usando Google Places',
+      descripcion: googleMapsDisponible ? 'Busca el lugar usando Google Places' : 'Google Maps no disponible',
       icono: '🔍',
       color: 'blue',
+      disabled: !googleMapsDisponible,
     },
     {
       id: 'gps' as const,
@@ -30,13 +60,15 @@ export default function StepUbicacion() {
       descripcion: 'Obtiene tu ubicación GPS actual',
       icono: '📍',
       color: 'green',
+      disabled: false,
     },
     {
       id: 'manual' as const,
       titulo: 'Seleccionar en mapa',
-      descripcion: 'Marca un pin manualmente en el mapa',
+      descripcion: googleMapsDisponible ? 'Marca un pin manualmente en el mapa' : 'Entrada manual de coordenadas',
       icono: '🗺️',
       color: 'purple',
+      disabled: false,
     },
   ];
 
@@ -46,7 +78,7 @@ export default function StepUbicacion() {
 
     if (metodo === 'gps') {
       obtenerUbicacionGPS();
-    } else if (metodo === 'manual') {
+    } else if (metodo === 'manual' && googleMapsDisponible) {
       // Inicializar mapa manual después de un pequeño delay
       setTimeout(() => {
         inicializarMapaManual();
@@ -73,12 +105,16 @@ export default function StepUbicacion() {
 
       const { latitude: lat, longitude: lng } = position.coords;
 
-      // Usar Google Geocoding API para obtener la dirección
+      // Intentar usar Google Geocoding API para obtener la dirección
       let direccion: string;
-      try {
-        direccion = await googleMapsService.reverseGeocode(lat, lng);
-      } catch (geocodeError) {
-        console.error('Error en reverse geocoding:', geocodeError);
+      if (googleMapsDisponible) {
+        try {
+          direccion = await googleMapsService.reverseGeocode(lat, lng);
+        } catch (geocodeError) {
+          console.error('Error en reverse geocoding:', geocodeError);
+          direccion = `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        }
+      } else {
         direccion = `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
       }
 
@@ -107,7 +143,7 @@ export default function StepUbicacion() {
   };
 
   const handleBuscarLugar = async () => {
-    if (!busqueda.trim()) return;
+    if (!busqueda.trim() || !googleMapsDisponible) return;
 
     setCargandoBusqueda(true);
     setErrorBusqueda('');
@@ -143,7 +179,7 @@ export default function StepUbicacion() {
   };
 
   const inicializarMapaManual = async () => {
-    if (!mapManualRef.current) return;
+    if (!mapManualRef.current || !googleMapsDisponible) return;
 
     try {
       // Ubicación inicial (Ciudad de México)
@@ -155,6 +191,10 @@ export default function StepUbicacion() {
         12
       );
 
+      if (!map) {
+        throw new Error('No se pudo crear el mapa');
+      }
+
       // Agregar marcador arrastrable
       const marker = googleMapsService.addMarker(
         map,
@@ -162,6 +202,10 @@ export default function StepUbicacion() {
         'Arrastra para seleccionar ubicación',
         true // draggable
       );
+
+      if (!marker) {
+        throw new Error('No se pudo crear el marcador');
+      }
 
       // Evento cuando se arrastra el marcador
       marker.addListener('dragend', async () => {
@@ -190,33 +234,46 @@ export default function StepUbicacion() {
   };
 
   const handleSeleccionManual = async () => {
-    if (!markerManualRef.current) return;
+    if (googleMapsDisponible && markerManualRef.current) {
+      // Usar mapa de Google Maps
+      const position = markerManualRef.current.getPosition();
+      if (!position) return;
 
-    const position = markerManualRef.current.getPosition();
-    if (!position) return;
+      const lat = position.lat();
+      const lng = position.lng();
 
-    const lat = position.lat();
-    const lng = position.lng();
+      // Obtener dirección usando reverse geocoding
+      let direccion: string;
+      try {
+        direccion = await googleMapsService.reverseGeocode(lat, lng);
+      } catch (error) {
+        console.error('Error obteniendo dirección:', error);
+        direccion = `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      }
 
-    // Obtener dirección usando reverse geocoding
-    let direccion: string;
-    try {
-      direccion = await googleMapsService.reverseGeocode(lat, lng);
-    } catch (error) {
-      console.error('Error obteniendo dirección:', error);
-      direccion = `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      const ubicacion = {
+        lat,
+        lng,
+        nombre: 'Ubicación seleccionada manualmente',
+        direccion,
+        source: 'manual' as const,
+      };
+
+      actualizarUbicacion(ubicacion);
+      siguientePaso();
+    } else {
+      // Fallback: usar coordenadas predeterminadas
+      const ubicacion = {
+        lat: 19.4326,
+        lng: -99.1332,
+        nombre: 'Ciudad de México (Fallback)',
+        direccion: 'Ciudad de México, CDMX, México',
+        source: 'manual' as const,
+      };
+
+      actualizarUbicacion(ubicacion);
+      siguientePaso();
     }
-
-    const ubicacion = {
-      lat,
-      lng,
-      nombre: 'Ubicación seleccionada manualmente',
-      direccion,
-      source: 'manual' as const,
-    };
-
-    actualizarUbicacion(ubicacion);
-    siguientePaso();
   };
 
   return (
@@ -228,6 +285,16 @@ export default function StepUbicacion() {
         <p className="text-gray-600">
           Selecciona cómo quieres definir la ubicación de la tienda
         </p>
+        {cargandoMaps && (
+          <div className="mt-2 text-sm text-blue-600">
+            🔄 Verificando disponibilidad de Google Maps...
+          </div>
+        )}
+        {!googleMapsDisponible && !cargandoMaps && (
+          <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm text-yellow-800">
+            ⚠️ Google Maps no está disponible. Algunas funciones estarán limitadas.
+          </div>
+        )}
       </div>
 
       {/* Métodos de ubicación */}
@@ -243,9 +310,10 @@ export default function StepUbicacion() {
           return (
             <div
               key={metodo.id}
-              onClick={() => handleSeleccionarMetodo(metodo.id)}
+              onClick={() => !metodo.disabled && handleSeleccionarMetodo(metodo.id)}
               className={`
-                p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:shadow-md
+                p-4 border-2 rounded-xl transition-all duration-200 hover:shadow-md
+                ${metodo.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                 ${colorClasses[metodo.color]}
                 ${isSelected ? 'scale-105 shadow-lg' : ''}
               `}
@@ -276,7 +344,7 @@ export default function StepUbicacion() {
       </div>
 
       {/* Contenido específico por método */}
-      {metodoSeleccionado === 'search' && (
+      {metodoSeleccionado === 'search' && googleMapsDisponible && (
         <div className="bg-blue-50 rounded-lg p-6 mb-6">
           <h4 className="font-semibold text-blue-900 mb-4">
             🔍 Buscar lugar
@@ -385,39 +453,57 @@ export default function StepUbicacion() {
             🗺️ Selección manual
           </h4>
 
-          {/* Instrucciones */}
-          <div className="mb-4 p-3 bg-purple-100 rounded-lg">
-            <p className="text-sm text-purple-800">
-              📍 <strong>Instrucciones:</strong> Arrastra el marcador rojo para seleccionar la ubicación exacta del punto de venta.
-            </p>
-          </div>
-
-          {/* Mapa interactivo */}
-          <div className="relative bg-gray-200 rounded-lg h-64 mb-4 overflow-hidden">
-            <div
-              ref={mapManualRef}
-              className="w-full h-full"
-              style={{ minHeight: '256px' }}
-            />
-
-            {/* Loading overlay */}
-            {!mapaManualListo && (
-              <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
-                <div className="text-center text-gray-600">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3"></div>
-                  <p>Cargando mapa...</p>
-                </div>
+          {googleMapsDisponible ? (
+            <>
+              {/* Instrucciones */}
+              <div className="mb-4 p-3 bg-purple-100 rounded-lg">
+                <p className="text-sm text-purple-800">
+                  📍 <strong>Instrucciones:</strong> Arrastra el marcador rojo para seleccionar la ubicación exacta del punto de venta.
+                </p>
               </div>
-            )}
-          </div>
 
-          <button
-            onClick={handleSeleccionManual}
-            disabled={!mapaManualListo}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200"
-          >
-            {mapaManualListo ? 'Confirmar ubicación seleccionada' : 'Cargando mapa...'}
-          </button>
+              {/* Mapa interactivo */}
+              <div className="relative bg-gray-200 rounded-lg h-64 mb-4 overflow-hidden">
+                <div
+                  ref={mapManualRef}
+                  className="w-full h-full"
+                  style={{ minHeight: '256px' }}
+                />
+
+                {/* Loading overlay */}
+                {!mapaManualListo && (
+                  <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+                    <div className="text-center text-gray-600">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-3"></div>
+                      <p>Cargando mapa...</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={handleSeleccionManual}
+                disabled={!mapaManualListo}
+                className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200"
+              >
+                {mapaManualListo ? 'Confirmar ubicación seleccionada' : 'Cargando mapa...'}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="mb-4 p-3 bg-yellow-100 rounded-lg">
+                <p className="text-sm text-yellow-800">
+                  ⚠️ Google Maps no está disponible. Se usarán coordenadas predeterminadas de Ciudad de México.
+                </p>
+              </div>
+              <button
+                onClick={handleSeleccionManual}
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200"
+              >
+                Usar ubicación predeterminada
+              </button>
+            </>
+          )}
         </div>
       )}
 
