@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { usePuntosVentaSafe } from '../../context/PuntosVentaContextSafe';
+import { usePuntosVentaSafe } from '../../context/PuntosVentaContext';
 
 export default function ModalPuntoVentaSafe() {
   const { state, cerrarModal, siguientePaso, pasoAnterior, actualizarUbicacion, actualizarDatosBasicos, guardarPuntoVenta } = usePuntosVentaSafe();

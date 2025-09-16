@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePuntosVenta } from '../../../context/PuntosVentaContext';
-import { googleMapsServiceSafe, PlaceResult } from '../../../services/googleMapsSafe';
+import { googleMapsServiceSafe, PlaceResult } from '../../../services/googleMaps';
 
 export default function StepUbicacionSafe() {
   const { actualizarUbicacion, siguientePaso } = usePuntosVenta();

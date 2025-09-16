@@ -21,6 +21,11 @@ export interface PuntoVentaData {
   telefono: string;
   encargado: string;
   fotoFachada?: File | null;
+
+  // Metadatos
+  id?: string;
+  fechaCreacion?: string;
+  activo?: boolean;
 }
 
 export interface MetricasPuntosVenta {
@@ -94,145 +99,163 @@ const initialState: PuntosVentaState = {
   existePuntoVentaCercano: false,
 };
 
+function calcularMetricas(puntosVenta: PuntoVentaData[]): MetricasPuntosVenta {
+  const activos = puntosVenta.filter(p => p.activo !== false);
+
+  return {
+    totalTiendas: puntosVenta.length,
+    activas: activos.length,
+    consignacion: puntosVenta.filter(p => p.modalidadVenta === 'consignacion').length,
+    contado: puntosVenta.filter(p => p.modalidadVenta === 'contado').length,
+  };
+}
+
 function puntosVentaReducer(
   state: PuntosVentaState,
   action: PuntosVentaAction
 ): PuntosVentaState {
-  switch (action.type) {
-    case 'ABRIR_MODAL':
-      return {
-        ...state,
-        modalAbierto: true,
-        pasoActual: 1,
-        error: null,
-      };
+  try {
+    switch (action.type) {
+      case 'ABRIR_MODAL':
+        return {
+          ...state,
+          modalAbierto: true,
+          pasoActual: 1,
+          error: null,
+        };
 
-    case 'CERRAR_MODAL':
-      return {
-        ...state,
-        modalAbierto: false,
-        pasoActual: 1,
-        nuevoPuntoVenta: initialState.nuevoPuntoVenta,
-        ubicacionValidada: false,
-        existePuntoVentaCercano: false,
-        error: null,
-      };
+      case 'CERRAR_MODAL':
+        return {
+          ...state,
+          modalAbierto: false,
+          pasoActual: 1,
+          nuevoPuntoVenta: initialState.nuevoPuntoVenta,
+          ubicacionValidada: false,
+          existePuntoVentaCercano: false,
+          error: null,
+        };
 
-    case 'SIGUIENTE_PASO':
-      return {
-        ...state,
-        pasoActual: Math.min(3, state.pasoActual + 1) as 1 | 2 | 3,
-      };
+      case 'SIGUIENTE_PASO':
+        return {
+          ...state,
+          pasoActual: Math.min(3, state.pasoActual + 1) as 1 | 2 | 3,
+        };
 
-    case 'PASO_ANTERIOR':
-      return {
-        ...state,
-        pasoActual: Math.max(1, state.pasoActual - 1) as 1 | 2 | 3,
-      };
+      case 'PASO_ANTERIOR':
+        return {
+          ...state,
+          pasoActual: Math.max(1, state.pasoActual - 1) as 1 | 2 | 3,
+        };
 
-    case 'IR_A_PASO':
-      return {
-        ...state,
-        pasoActual: action.payload,
-      };
+      case 'IR_A_PASO':
+        return {
+          ...state,
+          pasoActual: action.payload,
+        };
 
-    case 'ACTUALIZAR_UBICACION':
-      return {
-        ...state,
-        nuevoPuntoVenta: {
-          ...state.nuevoPuntoVenta,
-          ubicacion: action.payload,
-          direccionCompleta: action.payload.direccion,
-        },
-        ubicacionValidada: false,
-      };
+      case 'ACTUALIZAR_UBICACION':
+        return {
+          ...state,
+          nuevoPuntoVenta: {
+            ...state.nuevoPuntoVenta,
+            ubicacion: action.payload,
+            direccionCompleta: action.payload.direccion,
+          },
+          ubicacionValidada: false,
+        };
 
-    case 'ACTUALIZAR_DATOS_BASICOS':
-      return {
-        ...state,
-        nuevoPuntoVenta: {
-          ...state.nuevoPuntoVenta,
+      case 'ACTUALIZAR_DATOS_BASICOS':
+        return {
+          ...state,
+          nuevoPuntoVenta: {
+            ...state.nuevoPuntoVenta,
+            ...action.payload,
+          },
+        };
+
+      case 'VALIDAR_UBICACION':
+        return {
+          ...state,
+          ubicacionValidada: action.payload.valida,
+          existePuntoVentaCercano: action.payload.existeCercano,
+        };
+
+      case 'CARGAR_PUNTOS_VENTA':
+        return {
+          ...state,
+          cargando: true,
+          error: null,
+        };
+
+      case 'PUNTOS_VENTA_CARGADOS':
+        const puntosVenta = action.payload;
+        const metricas = calcularMetricas(puntosVenta);
+
+        return {
+          ...state,
+          puntosVenta,
+          metricas,
+          cargando: false,
+          error: null,
+        };
+
+      case 'PUNTO_VENTA_GUARDADO':
+        const nuevoPuntoConId = {
           ...action.payload,
-        },
-      };
+          id: action.payload.id || `pv_${Date.now()}`,
+          fechaCreacion: action.payload.fechaCreacion || new Date().toISOString(),
+          activo: action.payload.activo !== false,
+        };
 
-    case 'VALIDAR_UBICACION':
-      return {
-        ...state,
-        ubicacionValidada: action.payload.valida,
-        existePuntoVentaCercano: action.payload.existeCercano,
-      };
+        const nuevosPuntosVenta = [...state.puntosVenta, nuevoPuntoConId];
+        const nuevasMetricas = calcularMetricas(nuevosPuntosVenta);
 
-    case 'CARGAR_PUNTOS_VENTA':
-      return {
-        ...state,
-        cargando: true,
-        error: null,
-      };
+        return {
+          ...state,
+          puntosVenta: nuevosPuntosVenta,
+          metricas: nuevasMetricas,
+          modalAbierto: false,
+          pasoActual: 1,
+          nuevoPuntoVenta: initialState.nuevoPuntoVenta,
+          ubicacionValidada: false,
+          existePuntoVentaCercano: false,
+          cargando: false,
+          error: null,
+        };
 
-    case 'PUNTOS_VENTA_CARGADOS':
-      const puntosVenta = action.payload;
-      const metricas = {
-        totalTiendas: puntosVenta.length,
-        activas: puntosVenta.length, // Asumimos que todos están activos por ahora
-        consignacion: puntosVenta.filter(p => p.modalidadVenta === 'consignacion').length,
-        contado: puntosVenta.filter(p => p.modalidadVenta === 'contado').length,
-      };
+      case 'SET_ERROR':
+        return {
+          ...state,
+          error: action.payload,
+          cargando: false,
+        };
 
-      return {
-        ...state,
-        puntosVenta,
-        metricas,
-        cargando: false,
-        error: null,
-      };
+      case 'LIMPIAR_ERROR':
+        return {
+          ...state,
+          error: null,
+        };
 
-    case 'PUNTO_VENTA_GUARDADO':
-      const nuevosPuntosVenta = [...state.puntosVenta, action.payload];
-      const nuevasMetricas = {
-        totalTiendas: nuevosPuntosVenta.length,
-        activas: nuevosPuntosVenta.length,
-        consignacion: nuevosPuntosVenta.filter(p => p.modalidadVenta === 'consignacion').length,
-        contado: nuevosPuntosVenta.filter(p => p.modalidadVenta === 'contado').length,
-      };
+      case 'RESET_FORMULARIO':
+        return {
+          ...state,
+          nuevoPuntoVenta: initialState.nuevoPuntoVenta,
+          ubicacionValidada: false,
+          existePuntoVentaCercano: false,
+          error: null,
+        };
 
-      return {
-        ...state,
-        puntosVenta: nuevosPuntosVenta,
-        metricas: nuevasMetricas,
-        modalAbierto: false,
-        pasoActual: 1,
-        nuevoPuntoVenta: initialState.nuevoPuntoVenta,
-        ubicacionValidada: false,
-        existePuntoVentaCercano: false,
-        cargando: false,
-        error: null,
-      };
-
-    case 'SET_ERROR':
-      return {
-        ...state,
-        error: action.payload,
-        cargando: false,
-      };
-
-    case 'LIMPIAR_ERROR':
-      return {
-        ...state,
-        error: null,
-      };
-
-    case 'RESET_FORMULARIO':
-      return {
-        ...state,
-        nuevoPuntoVenta: initialState.nuevoPuntoVenta,
-        ubicacionValidada: false,
-        existePuntoVentaCercano: false,
-        error: null,
-      };
-
-    default:
-      return state;
+      default:
+        console.warn('Acción no reconocida en puntosVentaReducer:', action);
+        return state;
+    }
+  } catch (error) {
+    console.error('Error en puntosVentaReducer:', error);
+    return {
+      ...state,
+      error: 'Error interno del sistema',
+      cargando: false,
+    };
   }
 }
 
@@ -249,14 +272,14 @@ interface PuntosVentaContextType {
   actualizarUbicacion: (ubicacion: UbicacionData) => void;
   actualizarDatosBasicos: (datos: Partial<PuntoVentaData>) => void;
   validarUbicacion: (valida: boolean, existeCercano: boolean) => void;
-  cargarPuntosVenta: () => void;
-  guardarPuntoVenta: () => void;
+  cargarPuntosVenta: () => Promise<void>;
+  guardarPuntoVenta: () => Promise<void>;
   resetFormulario: () => void;
 }
 
 const PuntosVentaContext = createContext<PuntosVentaContextType | undefined>(undefined);
 
-export function PuntosVentaProvider({ children }: { children: ReactNode }) {
+export function PuntosVentaProviderSafe({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(puntosVentaReducer, initialState);
 
   // Funciones de utilidad
@@ -281,14 +304,20 @@ export function PuntosVentaProvider({ children }: { children: ReactNode }) {
   const cargarPuntosVenta = async () => {
     dispatch({ type: 'CARGAR_PUNTOS_VENTA' });
     try {
-      // TODO: Implementar llamada a la API
-      // const puntosVenta = await api.getPuntosVenta();
-      // dispatch({ type: 'PUNTOS_VENTA_CARGADOS', payload: puntosVenta });
+      // Simular carga desde localStorage o API
+      const puntosSaved = localStorage.getItem('carreta_puntos_venta');
+      let puntosVenta: PuntoVentaData[] = [];
 
-      // Por ahora, simulamos datos
-      const puntosVentaSimulados: PuntoVentaData[] = [];
-      dispatch({ type: 'PUNTOS_VENTA_CARGADOS', payload: puntosVentaSimulados });
+      if (puntosSaved) {
+        puntosVenta = JSON.parse(puntosSaved);
+      }
+
+      // Simular delay de red
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      dispatch({ type: 'PUNTOS_VENTA_CARGADOS', payload: puntosVenta });
     } catch (error) {
+      console.error('Error cargando puntos de venta:', error);
       dispatch({ type: 'SET_ERROR', payload: 'Error al cargar puntos de venta' });
     }
   };
@@ -296,15 +325,29 @@ export function PuntosVentaProvider({ children }: { children: ReactNode }) {
   const guardarPuntoVenta = async () => {
     dispatch({ type: 'CARGAR_PUNTOS_VENTA' });
     try {
-      // TODO: Implementar llamada a la API
-      // const nuevoPunto = await api.crearPuntoVenta(state.nuevoPuntoVenta);
-      // dispatch({ type: 'PUNTO_VENTA_GUARDADO', payload: nuevoPunto });
+      // Validar datos mínimos
+      if (!state.nuevoPuntoVenta.nombreTienda || !state.nuevoPuntoVenta.ubicacion) {
+        throw new Error('Faltan datos obligatorios');
+      }
 
-      // Por ahora, simulamos el guardado
-      const nuevoPunto = state.nuevoPuntoVenta as PuntoVentaData;
+      const nuevoPunto: PuntoVentaData = {
+        ...state.nuevoPuntoVenta,
+        id: `pv_${Date.now()}`,
+        fechaCreacion: new Date().toISOString(),
+        activo: true,
+      } as PuntoVentaData;
+
+      // Simular delay de guardado
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Guardar en localStorage
+      const puntosActuales = [...state.puntosVenta, nuevoPunto];
+      localStorage.setItem('carreta_puntos_venta', JSON.stringify(puntosActuales));
+
       dispatch({ type: 'PUNTO_VENTA_GUARDADO', payload: nuevoPunto });
-    } catch (error) {
-      dispatch({ type: 'SET_ERROR', payload: 'Error al guardar punto de venta' });
+    } catch (error: any) {
+      console.error('Error guardando punto de venta:', error);
+      dispatch({ type: 'SET_ERROR', payload: error.message || 'Error al guardar punto de venta' });
     }
   };
 
@@ -333,10 +376,10 @@ export function PuntosVentaProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function usePuntosVenta() {
+export function usePuntosVentaSafe() {
   const context = useContext(PuntosVentaContext);
   if (context === undefined) {
-    throw new Error('usePuntosVenta debe ser usado dentro de un PuntosVentaProvider');
+    throw new Error('usePuntosVentaSafe debe ser usado dentro de un PuntosVentaProviderSafe');
   }
   return context;
 }
